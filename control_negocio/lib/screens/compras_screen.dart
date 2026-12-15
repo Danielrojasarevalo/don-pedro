@@ -7,12 +7,10 @@ import '../widgets/compra_form_sheet.dart';
 import '../widgets/efectos_visuales.dart';
 
 class ComprasScreen extends StatefulWidget {
-  final List<Producto> productos;
   final List<Compra> compras;
 
   const ComprasScreen({
     super.key,
-    required this.productos,
     required this.compras,
   });
 
@@ -45,8 +43,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('🗑️ Eliminar compra'),
         content: Text(
-          '¿Eliminar la compra de "${compra.productoNombre}" (${formatCantidad(compra.cantidad)})?\n'
-          'También se descontará esa cantidad del inventario.',
+          '¿Eliminar la compra de "${compra.productoNombre}" (${formatCantidad(compra.cantidad)})?',
         ),
         actions: [
           TextButton(
@@ -67,7 +64,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('✅ Compra eliminada e inventario actualizado.'),
+            content: Text('✅ Compra eliminada.'),
           ),
         );
       }
@@ -161,7 +158,6 @@ class _ComprasScreenState extends State<ComprasScreen> {
                                       if (op == 'editar') {
                                         mostrarFormularioCompra(
                                           context,
-                                          productos: widget.productos,
                                           compra: c,
                                         );
                                       } else if (op == 'eliminar') {
@@ -248,10 +244,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
                 label: '➕ Nueva compra',
                 baseColor: Colors.red.shade700,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                onPressed: () => mostrarFormularioCompra(
-                  context,
-                  productos: widget.productos,
-                ),
+                onPressed: () => mostrarFormularioCompra(context),
               ),
             ),
           ),

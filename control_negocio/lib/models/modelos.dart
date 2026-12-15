@@ -84,11 +84,10 @@ class Producto {
   }
 }
 
-/// Registro de una compra de mercancía. Suma al inventario del producto.
+/// Registro de una compra o gasto del negocio (independiente del inventario de venta).
 class Compra {
   final String id;
   final DateTime fecha;
-  final String productoId;
   final String productoNombre;
   final String descripcion;
   final double cantidad;
@@ -99,7 +98,6 @@ class Compra {
   const Compra({
     required this.id,
     required this.fecha,
-    required this.productoId,
     required this.productoNombre,
     required this.descripcion,
     required this.cantidad,
@@ -110,7 +108,6 @@ class Compra {
 
   Map<String, dynamic> toMap() => {
         'fecha': Timestamp.fromDate(fecha),
-        'productoId': productoId,
         'productoNombre': productoNombre,
         'descripcion': descripcion,
         'cantidad': cantidad,
@@ -125,7 +122,6 @@ class Compra {
     return Compra(
       id: doc.id,
       fecha: ts is Timestamp ? ts.toDate() : DateTime.now(),
-      productoId: (data['productoId'] ?? '') as String,
       productoNombre: (data['productoNombre'] ?? '') as String,
       descripcion: (data['descripcion'] ?? '') as String,
       cantidad: ((data['cantidad'] ?? 0) as num).toDouble(),

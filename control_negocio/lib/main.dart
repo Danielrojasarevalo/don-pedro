@@ -130,7 +130,7 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                     onIrACiclos: () => setState(() => _indiceActual = 4),
                   ),
                   ProductosScreen(productos: productos),
-                  ComprasScreen(productos: productos, compras: compras),
+                  ComprasScreen(compras: compras),
                   VentasScreen(productos: productos, ventas: ventas),
                   ResumenHistorialScreen(
                     productos: productos,

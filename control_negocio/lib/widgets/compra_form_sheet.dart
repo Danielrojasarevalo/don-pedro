@@ -4,32 +4,23 @@ import '../models/modelos.dart';
 import '../services/firestore_service.dart';
 import '../utils/formato.dart';
 import 'efectos_visuales.dart';
-import 'selector_producto.dart';
 
 Future<void> mostrarFormularioCompra(
   BuildContext context, {
-  required List<Producto> productos,
   Compra? compra,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (ctx) => _CompraFormSheet(
-      productos: productos,
-      compra: compra,
-    ),
+    builder: (ctx) => _CompraFormSheet(compra: compra),
   );
 }
 
 class _CompraFormSheet extends StatefulWidget {
-  final List<Producto> productos;
   final Compra? compra;
 
-  const _CompraFormSheet({
-    required this.productos,
-    this.compra,
-  });
+  const _CompraFormSheet({this.compra});
 
   @override
   State<_CompraFormSheet> createState() => _CompraFormSheetState();
@@ -38,7 +29,7 @@ class _CompraFormSheet extends StatefulWidget {
 class _CompraFormSheetState extends State<_CompraFormSheet> {
   final _formKey = GlobalKey<FormState>();
   late DateTime _fecha;
-  Producto? _productoSeleccionado;
+  late final TextEditingController _productoNombreCtrl;
   late final TextEditingController _descripcionCtrl;
   late final TextEditingController _cantidadCtrl;
   late final TextEditingController _totalPagadoCtrl;
@@ -54,6 +45,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
     final c = widget.compra;
     _fecha = c?.fecha ?? DateTime.now();
     _formaPago = c?.formaPago ?? FormasPago.efectivo;
+    _productoNombreCtrl = TextEditingController(text: c?.productoNombre ?? '');
     _descripcionCtrl = TextEditingController(text: c?.descripcion ?? '');
     _cantidadCtrl = TextEditingController(
       text: c != null ? formatCantidad(c.cantidad) : '',
@@ -62,19 +54,11 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
       text: c != null ? c.totalPagado.round().toString() : '',
     );
     _proveedorCtrl = TextEditingController(text: c?.proveedor ?? '');
-
-    if (c != null) {
-      for (final p in widget.productos) {
-        if (p.id == c.productoId) {
-          _productoSeleccionado = p;
-          break;
-        }
-      }
-    }
   }
 
   @override
   void dispose() {
+    _productoNombreCtrl.dispose();
     _descripcionCtrl.dispose();
     _cantidadCtrl.dispose();
     _totalPagadoCtrl.dispose();
@@ -95,33 +79,8 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
     }
   }
 
-  Future<void> _elegirProducto() async {
-    if (widget.productos.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Primero crea al menos un producto en "Productos".'),
-        ),
-      );
-      return;
-    }
-    final elegido = await seleccionarProductoModal(
-      context,
-      widget.productos,
-      titulo: 'Producto comprado',
-    );
-    if (elegido != null) {
-      setState(() => _productoSeleccionado = elegido);
-    }
-  }
-
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_productoSeleccionado == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecciona un producto de la lista.')),
-      );
-      return;
-    }
 
     final cantidad = parseCantidad(_cantidadCtrl.text)!;
     final totalPagado = parsePesos(_totalPagadoCtrl.text)!;
@@ -131,8 +90,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
       final compra = Compra(
         id: widget.compra?.id ?? '',
         fecha: _fecha,
-        productoId: _productoSeleccionado!.id,
-        productoNombre: _productoSeleccionado!.nombre,
+        productoNombre: _productoNombreCtrl.text.trim(),
         descripcion: _descripcionCtrl.text.trim(),
         cantidad: cantidad,
         totalPagado: totalPagado,
@@ -151,9 +109,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              _esEdicion
-                  ? 'Compra actualizada y stock ajustado.'
-                  : 'Compra registrada. Se sumó al inventario.',
+              _esEdicion ? '✅ Compra actualizada.' : '✅ Compra registrada.',
             ),
           ),
         );
@@ -193,7 +149,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 onTap: _elegirFecha,
                 child: InputDecorator(
                   decoration: const InputDecoration(
-                    labelText: 'Fecha',
+                    labelText: '📅 Fecha',
                     border: OutlineInputBorder(),
                     suffixIcon: Icon(Icons.calendar_today),
                   ),
@@ -201,34 +157,23 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              InkWell(
-                onTap: _elegirProducto,
-                child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Producto',
-                    border: OutlineInputBorder(),
-                    suffixIcon: Icon(Icons.search),
-                  ),
-                  child: Text(
-                    _productoSeleccionado == null
-                        ? (widget.compra?.productoNombre.isNotEmpty == true
-                            ? widget.compra!.productoNombre
-                            : 'Toca para buscar y elegir producto...')
-                        : '${_productoSeleccionado!.nombre} (disp: ${formatCantidad(_productoSeleccionado!.cantidadDisponible)} ${_productoSeleccionado!.unidadMedida})',
-                    style: TextStyle(
-                      color: _productoSeleccionado == null
-                          ? Colors.grey.shade700
-                          : null,
-                    ),
-                  ),
+              TextFormField(
+                controller: _productoNombreCtrl,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: '🛍️ Qué compraste (insumo o producto)',
+                  hintText: 'Ej: Harina, azúcar, empaques, café...',
+                  border: OutlineInputBorder(),
                 ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Escribe qué compraste' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _descripcionCtrl,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'Descripción',
+                  labelText: '📝 Descripción',
                   hintText: 'Ej: Bulto x 50 kg, caja por 12...',
                   border: OutlineInputBorder(),
                 ),
@@ -241,10 +186,9 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                       controller: _cantidadCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(
-                        labelText: 'Cantidad',
-                        suffixText: _productoSeleccionado?.unidadMedida,
-                        border: const OutlineInputBorder(),
+                      decoration: const InputDecoration(
+                        labelText: '🔢 Cantidad',
+                        border: OutlineInputBorder(),
                       ),
                       validator: (v) {
                         final n = parseCantidad(v ?? '');
@@ -260,7 +204,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: false),
                       decoration: const InputDecoration(
-                        labelText: 'Cuánto pagué (COP)',
+                        labelText: '💸 Cuánto pagué (COP)',
                         prefixText: '\$ ',
                         border: OutlineInputBorder(),
                       ),
@@ -278,7 +222,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 controller: _proveedorCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Proveedor',
+                  labelText: '🚚 Proveedor',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) =>
@@ -288,7 +232,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
               DropdownButtonFormField<String>(
                 value: _formaPago,
                 decoration: const InputDecoration(
-                  labelText: 'Forma de pago',
+                  labelText: '💳 Forma de pago',
                   border: OutlineInputBorder(),
                 ),
                 items: FormasPago.todas

@@ -283,8 +283,9 @@ class _VistaHistorialState extends State<_VistaHistorial> {
       builder: (ctx) => AlertDialog(
         title: Text('🗑️ Eliminar $texto'),
         content: Text(
-          '¿Seguro que quieres eliminar esta $texto de "${m.productoNombre}"? '
-          'El inventario se ajustará automáticamente.',
+          m.esCompra
+              ? '¿Seguro que quieres eliminar esta compra de "${m.productoNombre}"?'
+              : '¿Seguro que quieres eliminar esta venta de "${m.productoNombre}"? El inventario se ajustará automáticamente.',
         ),
         actions: [
           TextButton(
@@ -407,7 +408,6 @@ class _VistaHistorialState extends State<_VistaHistorial> {
                                   if (op == 'editar') {
                                     mostrarFormularioCompra(
                                       context,
-                                      productos: widget.productos,
                                       compra: c,
                                     );
                                   } else if (op == 'eliminar') {

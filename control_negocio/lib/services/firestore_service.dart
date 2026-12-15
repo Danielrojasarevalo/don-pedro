@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/modelos.dart';
@@ -76,72 +74,18 @@ class FirestoreService {
     await _productosRef.doc(productoId).delete();
   }
 
-  // ---------- Compras (suman automáticamente al inventario) ----------
+  // ---------- Compras (independientes del inventario de venta) ----------
 
   Future<void> registrarCompra(Compra compra) async {
-    final compraDoc = _comprasRef.doc();
-    final prodDoc = _productosRef.doc(compra.productoId);
-
-    await _db.runTransaction((tx) async {
-      final prodSnap = await tx.get(prodDoc);
-      if (!prodSnap.exists) {
-        throw Exception('El producto seleccionado ya no existe.');
-      }
-      final actual = ((prodSnap.data()?['cantidadDisponible'] ?? 0) as num).toDouble();
-      tx.set(compraDoc, compra.toMap());
-      tx.update(prodDoc, {'cantidadDisponible': actual + compra.cantidad});
-    });
+    await _comprasRef.add(compra.toMap());
   }
 
   Future<void> editarCompra(Compra anterior, Compra nueva) async {
-    final compraDoc = _comprasRef.doc(anterior.id);
-    final prodAnteriorDoc = _productosRef.doc(anterior.productoId);
-    final prodNuevoDoc = _productosRef.doc(nueva.productoId);
-    final mismoProducto = anterior.productoId == nueva.productoId;
-
-    await _db.runTransaction((tx) async {
-      final prodAnteriorSnap = await tx.get(prodAnteriorDoc);
-      final prodNuevoSnap = mismoProducto ? prodAnteriorSnap : await tx.get(prodNuevoDoc);
-
-      if (!prodNuevoSnap.exists) {
-        throw Exception('El producto seleccionado ya no existe.');
-      }
-
-      if (mismoProducto) {
-        final actual = ((prodAnteriorSnap.data()?['cantidadDisponible'] ?? 0) as num).toDouble();
-        final ajustado = math.max(0.0, actual - anterior.cantidad + nueva.cantidad);
-        tx.update(prodAnteriorDoc, {'cantidadDisponible': ajustado});
-      } else {
-        if (prodAnteriorSnap.exists) {
-          final stockAnt = ((prodAnteriorSnap.data()?['cantidadDisponible'] ?? 0) as num).toDouble();
-          tx.update(
-            prodAnteriorDoc,
-            {'cantidadDisponible': math.max(0.0, stockAnt - anterior.cantidad)},
-          );
-        }
-        final stockNuevo = ((prodNuevoSnap.data()?['cantidadDisponible'] ?? 0) as num).toDouble();
-        tx.update(prodNuevoDoc, {'cantidadDisponible': stockNuevo + nueva.cantidad});
-      }
-
-      tx.update(compraDoc, nueva.toMap());
-    });
+    await _comprasRef.doc(anterior.id).update(nueva.toMap());
   }
 
   Future<void> eliminarCompra(Compra compra) async {
-    final compraDoc = _comprasRef.doc(compra.id);
-    final prodDoc = _productosRef.doc(compra.productoId);
-
-    await _db.runTransaction((tx) async {
-      final prodSnap = await tx.get(prodDoc);
-      if (prodSnap.exists) {
-        final actual = ((prodSnap.data()?['cantidadDisponible'] ?? 0) as num).toDouble();
-        tx.update(
-          prodDoc,
-          {'cantidadDisponible': math.max(0.0, actual - compra.cantidad)},
-        );
-      }
-      tx.delete(compraDoc);
-    });
+    await _comprasRef.doc(compra.id).delete();
   }
 
   // ---------- Ventas (restan automáticamente del inventario) ----------

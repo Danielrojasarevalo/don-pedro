@@ -20,7 +20,6 @@ void main() {
     final compra = Compra(
       id: 'c1',
       fecha: DateTime(2026, 5, 10),
-      productoId: 'p1',
       productoNombre: 'Café',
       descripcion: 'Bulto',
       cantidad: 10,
