@@ -1,0 +1,36 @@
+{
+  "name": "Mi Negocio Pedro",
+  "short_name": "Negocio Pedro",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F5F7F5",
+  "theme_color": "#1B5E20",
+  "description": "Control de productos, compras, ventas y ganancias en pesos colombianos.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

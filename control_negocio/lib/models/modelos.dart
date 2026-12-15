@@ -1,0 +1,212 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+/// Formas de pago permitidas en compras y ventas.
+class FormasPago {
+  static const String efectivo = 'Efectivo';
+  static const String transferencia = 'Transferencia';
+  static const String credito = 'Crédito';
+
+  static const List<String> todas = [efectivo, transferencia, credito];
+}
+
+/// Unidades de medida sugeridas para los productos.
+class UnidadesMedida {
+  static const List<String> sugeridas = [
+    'unidades',
+    'cajas',
+    'kilos',
+    'gramos',
+    'litros',
+    'paquetes',
+    'bolsas',
+    'botellas',
+    'otra',
+  ];
+}
+
+/// Producto disponible en el inventario del negocio.
+class Producto {
+  final String id;
+  final String nombre;
+  final double precioVenta;
+  final String unidadMedida;
+  final double cantidadDisponible;
+  final double stockMinimo;
+
+  const Producto({
+    required this.id,
+    required this.nombre,
+    required this.precioVenta,
+    required this.unidadMedida,
+    required this.cantidadDisponible,
+    required this.stockMinimo,
+  });
+
+  /// Verdadero cuando el producto está igual o por debajo de su stock mínimo.
+  bool get estaEscaso => cantidadDisponible <= stockMinimo;
+
+  Map<String, dynamic> toMap() => {
+        'nombre': nombre,
+        'precioVenta': precioVenta,
+        'unidadMedida': unidadMedida,
+        'cantidadDisponible': cantidadDisponible,
+        'stockMinimo': stockMinimo,
+      };
+
+  factory Producto.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? {};
+    return Producto(
+      id: doc.id,
+      nombre: (data['nombre'] ?? '') as String,
+      precioVenta: ((data['precioVenta'] ?? 0) as num).toDouble(),
+      unidadMedida: (data['unidadMedida'] ?? 'unidades') as String,
+      cantidadDisponible: ((data['cantidadDisponible'] ?? 0) as num).toDouble(),
+      stockMinimo: ((data['stockMinimo'] ?? 0) as num).toDouble(),
+    );
+  }
+
+  Producto copyWith({
+    String? id,
+    String? nombre,
+    double? precioVenta,
+    String? unidadMedida,
+    double? cantidadDisponible,
+    double? stockMinimo,
+  }) {
+    return Producto(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      precioVenta: precioVenta ?? this.precioVenta,
+      unidadMedida: unidadMedida ?? this.unidadMedida,
+      cantidadDisponible: cantidadDisponible ?? this.cantidadDisponible,
+      stockMinimo: stockMinimo ?? this.stockMinimo,
+    );
+  }
+}
+
+/// Registro de una compra de mercancía. Suma al inventario del producto.
+class Compra {
+  final String id;
+  final DateTime fecha;
+  final String productoId;
+  final String productoNombre;
+  final String descripcion;
+  final double cantidad;
+  final double totalPagado;
+  final String proveedor;
+  final String formaPago;
+
+  const Compra({
+    required this.id,
+    required this.fecha,
+    required this.productoId,
+    required this.productoNombre,
+    required this.descripcion,
+    required this.cantidad,
+    required this.totalPagado,
+    required this.proveedor,
+    required this.formaPago,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'fecha': Timestamp.fromDate(fecha),
+        'productoId': productoId,
+        'productoNombre': productoNombre,
+        'descripcion': descripcion,
+        'cantidad': cantidad,
+        'totalPagado': totalPagado,
+        'proveedor': proveedor,
+        'formaPago': formaPago,
+      };
+
+  factory Compra.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? {};
+    final ts = data['fecha'];
+    return Compra(
+      id: doc.id,
+      fecha: ts is Timestamp ? ts.toDate() : DateTime.now(),
+      productoId: (data['productoId'] ?? '') as String,
+      productoNombre: (data['productoNombre'] ?? '') as String,
+      descripcion: (data['descripcion'] ?? '') as String,
+      cantidad: ((data['cantidad'] ?? 0) as num).toDouble(),
+      totalPagado: ((data['totalPagado'] ?? 0) as num).toDouble(),
+      proveedor: (data['proveedor'] ?? '') as String,
+      formaPago: (data['formaPago'] ?? FormasPago.efectivo) as String,
+    );
+  }
+}
+
+/// Registro de una venta de producto. Resta del inventario del producto.
+class Venta {
+  final String id;
+  final DateTime fecha;
+  final String productoId;
+  final String productoNombre;
+  final double cantidad;
+  final double valorUnitario;
+  final double totalVenta;
+  final String nombreCliente;
+  final String formaPago;
+
+  const Venta({
+    required this.id,
+    required this.fecha,
+    required this.productoId,
+    required this.productoNombre,
+    required this.cantidad,
+    required this.valorUnitario,
+    required this.totalVenta,
+    required this.nombreCliente,
+    required this.formaPago,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'fecha': Timestamp.fromDate(fecha),
+        'productoId': productoId,
+        'productoNombre': productoNombre,
+        'cantidad': cantidad,
+        'valorUnitario': valorUnitario,
+        'totalVenta': totalVenta,
+        'nombreCliente': nombreCliente,
+        'formaPago': formaPago,
+      };
+
+  factory Venta.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? {};
+    final ts = data['fecha'];
+    return Venta(
+      id: doc.id,
+      fecha: ts is Timestamp ? ts.toDate() : DateTime.now(),
+      productoId: (data['productoId'] ?? '') as String,
+      productoNombre: (data['productoNombre'] ?? '') as String,
+      cantidad: ((data['cantidad'] ?? 0) as num).toDouble(),
+      valorUnitario: ((data['valorUnitario'] ?? 0) as num).toDouble(),
+      totalVenta: ((data['totalVenta'] ?? 0) as num).toDouble(),
+      nombreCliente: (data['nombreCliente'] ?? '') as String,
+      formaPago: (data['formaPago'] ?? FormasPago.efectivo) as String,
+    );
+  }
+}
+
+/// Resumen automático de un ciclo de 15 días (quincena del 1-15 o 16-fin de mes).
+class CicloQuincenal {
+  final String clave;
+  final String titulo;
+  final DateTime inicio;
+  final DateTime fin;
+  final double cantidadVendida;
+  final double totalCompras;
+  final double totalVentas;
+
+  const CicloQuincenal({
+    required this.clave,
+    required this.titulo,
+    required this.inicio,
+    required this.fin,
+    required this.cantidadVendida,
+    required this.totalCompras,
+    required this.totalVentas,
+  });
+
+  double get ganancia => totalVentas - totalCompras;
+}
