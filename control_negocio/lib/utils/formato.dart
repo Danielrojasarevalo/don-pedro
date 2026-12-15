@@ -156,6 +156,14 @@ List<CicloQuincenal> calcularCiclos15Dias(
   return lista;
 }
 
+/// Filtra las compras que pertenecen a [ciclo].
+List<Compra> comprasDelCiclo(List<Compra> compras, CicloQuincenal ciclo) =>
+    compras.where((c) => claveCiclo15Dias(c.fecha) == ciclo.clave).toList();
+
+/// Filtra las ventas que pertenecen a [ciclo].
+List<Venta> ventasDelCiclo(List<Venta> ventas, CicloQuincenal ciclo) =>
+    ventas.where((v) => claveCiclo15Dias(v.fecha) == ciclo.clave).toList();
+
 class _AcumuladorCiclo {
   final String clave;
   final String titulo;

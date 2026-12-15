@@ -173,7 +173,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 controller: _descripcionCtrl,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: '📝 Descripción',
+                                  labelText: '📝 Descripción (opcional)',
                   hintText: 'Ej: Bulto x 50 kg, caja por 12...',
                   border: OutlineInputBorder(),
                 ),
@@ -222,11 +222,9 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 controller: _proveedorCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: '🚚 Proveedor',
+                  labelText: '🚚 Proveedor (opcional)',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Escribe el proveedor' : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(

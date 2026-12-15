@@ -15,11 +15,7 @@ class UnidadesMedida {
     'unidades',
     'cajas',
     'kilos',
-    'gramos',
-    'litros',
     'paquetes',
-    'bolsas',
-    'botellas',
     'otra',
   ];
 }

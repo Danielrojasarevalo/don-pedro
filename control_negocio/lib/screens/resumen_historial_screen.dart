@@ -4,6 +4,7 @@ import '../models/modelos.dart';
 import '../services/firestore_service.dart';
 import '../utils/formato.dart';
 import '../widgets/compra_form_sheet.dart';
+import '../widgets/descarga_reporte_sheet.dart';
 import '../widgets/efectos_visuales.dart';
 import '../widgets/venta_form_sheet.dart';
 
@@ -65,6 +66,36 @@ class _VistaCiclos15Dias extends StatefulWidget {
 class _VistaCiclos15DiasState extends State<_VistaCiclos15Dias> {
   final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0;
+  String? _descargandoClave;
+
+  Future<void> _descargarCiclo(CicloQuincenal ciclo) async {
+    final opcion = await mostrarOpcionesDescargaReporte(
+      context,
+      compras: widget.compras,
+      ventas: widget.ventas,
+      tipoInicial: TipoReporte.general,
+      permitirElegirTipo: true,
+      cicloInicial: ciclo,
+    );
+    if (opcion == null || !mounted) return;
+
+    setState(() => _descargandoClave = ciclo.clave);
+    try {
+      await ejecutarDescargaReporte(
+        opcion: opcion,
+        compras: widget.compras,
+        ventas: widget.ventas,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo exportar: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _descargandoClave = null);
+    }
+  }
 
   @override
   void initState() {
@@ -114,6 +145,19 @@ class _VistaCiclos15DiasState extends State<_VistaCiclos15Dias> {
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),
+                        ),
+                        IconButton(
+                          tooltip: 'Descargar PDF / Excel',
+                          onPressed: _descargandoClave == c.clave
+                              ? null
+                              : () => _descargarCiclo(c),
+                          icon: _descargandoClave == c.clave
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.download_rounded),
                         ),
                       ],
                     ),

@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'models/modelos.dart';
 import 'screens/compras_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/inversion_screen.dart';
 import 'screens/productos_screen.dart';
 import 'screens/resumen_historial_screen.dart';
 import 'screens/ventas_screen.dart';
@@ -43,7 +44,7 @@ class ControlNegocioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mi Negocio Pedro',
+      title: 'NEGOCIO DE PEDRO',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -77,11 +78,12 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
   int _indiceActual = 0;
 
   static const List<String> _titulos = [
-    '🏪 Mi Negocio Pedro',
+    '🏪 NEGOCIO DE PEDRO',
     '📦 Productos en Venta',
     '🛒 Compras',
     '💵 Ventas',
     '📊 Ciclos e Historial',
+    '💼 Inversión',
   ];
 
   @override
@@ -137,6 +139,11 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                     compras: compras,
                     ventas: ventas,
                   ),
+                  InversionScreen(
+                    productos: productos,
+                    compras: compras,
+                    ventas: ventas,
+                  ),
                 ];
 
                 return Scaffold(
@@ -180,6 +187,11 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                         icon: Text('📊', style: TextStyle(fontSize: 20)),
                         selectedIcon: Text('📈', style: TextStyle(fontSize: 22)),
                         label: 'Resumen',
+                      ),
+                      NavigationDestination(
+                        icon: Text('💼', style: TextStyle(fontSize: 20)),
+                        selectedIcon: Text('💰', style: TextStyle(fontSize: 22)),
+                        label: 'Inversión',
                       ),
                     ],
                   ),

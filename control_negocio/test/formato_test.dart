@@ -46,4 +46,58 @@ void main() {
     expect(mayoQ1.totalVentas, 140000);
     expect(mayoQ1.ganancia, 40000);
   });
+
+  test('Filtra compras y ventas por ciclo de 15 días', () {
+    final cQ1 = Compra(
+      id: 'c1',
+      fecha: DateTime(2026, 5, 10),
+      productoNombre: 'Café',
+      descripcion: '',
+      cantidad: 5,
+      totalPagado: 50000,
+      proveedor: 'Finca',
+      formaPago: FormasPago.efectivo,
+    );
+    final cQ2 = Compra(
+      id: 'c2',
+      fecha: DateTime(2026, 5, 20),
+      productoNombre: 'Azúcar',
+      descripcion: '',
+      cantidad: 2,
+      totalPagado: 20000,
+      proveedor: 'Tienda',
+      formaPago: FormasPago.efectivo,
+    );
+    final vQ1 = Venta(
+      id: 'v1',
+      fecha: DateTime(2026, 5, 12),
+      productoId: 'p1',
+      productoNombre: 'Café',
+      cantidad: 3,
+      valorUnitario: 30000,
+      totalVenta: 90000,
+      nombreCliente: '',
+      formaPago: FormasPago.efectivo,
+    );
+    final vQ2 = Venta(
+      id: 'v2',
+      fecha: DateTime(2026, 5, 22),
+      productoId: 'p1',
+      productoNombre: 'Café',
+      cantidad: 1,
+      valorUnitario: 30000,
+      totalVenta: 30000,
+      nombreCliente: '',
+      formaPago: FormasPago.efectivo,
+    );
+
+    final ciclos = calcularCiclos15Dias([cQ1, cQ2], [vQ1, vQ2]);
+    final mayoQ1 = ciclos.firstWhere((c) => c.clave == '2026-05-Q1');
+
+    final comprasQ1 = comprasDelCiclo([cQ1, cQ2], mayoQ1);
+    final ventasQ1 = ventasDelCiclo([vQ1, vQ2], mayoQ1);
+
+    expect(comprasQ1.map((c) => c.id), ['c1']);
+    expect(ventasQ1.map((v) => v.id), ['v1']);
+  });
 }

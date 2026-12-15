@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/modelos.dart';
-import '../services/export_service.dart';
 import '../utils/formato.dart';
+import '../widgets/descarga_reporte_sheet.dart';
 import '../widgets/efectos_visuales.dart';
-
-enum _TipoReporte { gastos, ventas, general }
 
 class HomeScreen extends StatefulWidget {
   final List<Producto> productos;
@@ -30,7 +28,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0;
-  _TipoReporte? _descargandoTipo;
+  TipoReporte? _descargandoTipo;
 
   @override
   void initState() {
@@ -48,67 +46,23 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _descargarReporte(_TipoReporte tipo) async {
-    final formato = await showModalBottomSheet<FormatoExportacion>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SplitTextTitle(
-                switch (tipo) {
-                  _TipoReporte.gastos => '📥 Descargar Total de Gastos',
-                  _TipoReporte.ventas => '📥 Descargar Total de Ventas',
-                  _TipoReporte.general => '📥 Descargar Total General',
-                },
-                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const Text('📄', style: TextStyle(fontSize: 26)),
-                title: const Text('Archivo PDF (.pdf)'),
-                subtitle: const Text('Ideal para imprimir o enviar por WhatsApp'),
-                onTap: () => Navigator.of(ctx).pop(FormatoExportacion.pdf),
-              ),
-              ListTile(
-                leading: const Text('📊', style: TextStyle(fontSize: 26)),
-                title: const Text('Archivo Excel (.xlsx)'),
-                subtitle: const Text('Ideal para abrir en Excel o Google Sheets'),
-                onTap: () => Navigator.of(ctx).pop(FormatoExportacion.excel),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _descargarReporte(TipoReporte tipo) async {
+    final opcion = await mostrarOpcionesDescargaReporte(
+      context,
+      compras: widget.compras,
+      ventas: widget.ventas,
+      tipoInicial: tipo,
     );
 
-    if (formato == null || !mounted) return;
+    if (opcion == null || !mounted) return;
 
     setState(() => _descargandoTipo = tipo);
     try {
-      switch (tipo) {
-        case _TipoReporte.gastos:
-          await ExportService.exportarGastos(
-            compras: widget.compras,
-            formato: formato,
-          );
-        case _TipoReporte.ventas:
-          await ExportService.exportarVentas(
-            ventas: widget.ventas,
-            formato: formato,
-          );
-        case _TipoReporte.general:
-          await ExportService.exportarGeneral(
-            compras: widget.compras,
-            ventas: widget.ventas,
-            formato: formato,
-          );
-      }
+      await ejecutarDescargaReporte(
+        opcion: opcion,
+        compras: widget.compras,
+        ventas: widget.ventas,
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -255,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SplitTextTitle(
-                            '🏪 Mi Negocio Pedro',
+                            '🏪 NEGOCIO DE PEDRO',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 20,
@@ -297,8 +251,8 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Colors.red.shade700,
               fondo: Colors.red.shade50,
               emoji: '📉',
-              cargando: _descargandoTipo == _TipoReporte.gastos,
-              onDescargar: () => _descargarReporte(_TipoReporte.gastos),
+              cargando: _descargandoTipo == TipoReporte.gastos,
+              onDescargar: () => _descargarReporte(TipoReporte.gastos),
             ),
             const SizedBox(height: 12),
 
@@ -310,8 +264,8 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Colors.green.shade700,
               fondo: Colors.green.shade50,
               emoji: '📈',
-              cargando: _descargandoTipo == _TipoReporte.ventas,
-              onDescargar: () => _descargarReporte(_TipoReporte.ventas),
+              cargando: _descargandoTipo == TipoReporte.ventas,
+              onDescargar: () => _descargarReporte(TipoReporte.ventas),
             ),
             const SizedBox(height: 12),
 
@@ -326,8 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? Colors.blue.shade50
                   : Colors.red.shade50,
               emoji: totalGeneral >= 0 ? '💰' : '⚠️',
-              cargando: _descargandoTipo == _TipoReporte.general,
-              onDescargar: () => _descargarReporte(_TipoReporte.general),
+              cargando: _descargandoTipo == TipoReporte.general,
+              onDescargar: () => _descargarReporte(TipoReporte.general),
             ),
             const SizedBox(height: 20),
 
