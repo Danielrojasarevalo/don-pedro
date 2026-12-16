@@ -40,12 +40,18 @@ class _VentasScreenState extends State<VentasScreen> {
     super.dispose();
   }
 
-  Future<void> _generarFactura(Venta venta) async {
+  Future<void> _generarFactura(Venta venta, {required bool compartir}) async {
     try {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('🧾 Generando factura PDF...')),
+        SnackBar(
+          content: Text(
+            compartir
+                ? '📤 Preparando factura para compartir...'
+                : '📥 Descargando factura PDF...',
+          ),
+        ),
       );
-      await ExportService.generarFacturaVenta(venta);
+      await ExportService.generarFacturaVenta(venta, soloDescargar: !compartir);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -175,7 +181,9 @@ class _VentasScreenState extends State<VentasScreen> {
                                   PopupMenuButton<String>(
                                     onSelected: (op) {
                                       if (op == 'factura') {
-                                        _generarFactura(v);
+                                        _generarFactura(v, compartir: false);
+                                      } else if (op == 'compartir') {
+                                        _generarFactura(v, compartir: true);
                                       } else if (op == 'editar') {
                                         mostrarFormularioVenta(
                                           context,
@@ -189,7 +197,11 @@ class _VentasScreenState extends State<VentasScreen> {
                                     itemBuilder: (_) => const [
                                       PopupMenuItem(
                                         value: 'factura',
-                                        child: Text('🧾 Descargar factura PDF'),
+                                        child: Text('📥 Descargar factura PDF'),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'compartir',
+                                        child: Text('📤 Compartir factura (WhatsApp)'),
                                       ),
                                       PopupMenuItem(
                                         value: 'editar',

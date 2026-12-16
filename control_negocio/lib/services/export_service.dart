@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
@@ -537,8 +539,13 @@ class ExportService {
 
   // ---------- Factura de venta ----------
 
-  /// Genera y comparte una factura PDF bonita para una venta concreta.
-  static Future<void> generarFacturaVenta(Venta venta) async {
+  /// Genera la factura PDF. Con [soloDescargar] en true solo la guarda en
+  /// Descargas; en false la guarda y además abre el menú de compartir
+  /// (WhatsApp, correo, etc.).
+  static Future<void> generarFacturaVenta(
+    Venta venta, {
+    bool soloDescargar = false,
+  }) async {
     final pdf = pw.Document();
     final verde = PdfColor.fromInt(0xFF1B5E20);
     final verdeClaro = PdfColor.fromInt(0xFFE8F5E9);
@@ -723,6 +730,29 @@ class ExportService {
     );
 
     final bytes = await pdf.save();
+
+    // 1) Guardar una copia en la carpeta pública de Descargas del teléfono.
+    String? rutaGuardada;
+    try {
+      final directorios = await getExternalStorageDirectories(
+        type: StorageDirectory.downloads,
+      );
+      final dir = directorios?.isNotEmpty == true
+          ? directorios!.first
+          : await getApplicationDocumentsDirectory();
+      final archivo = File(
+        '${dir.path}/Factura_${venta.productoNombre.replaceAll(' ', '_')}_'
+        '${_selloArchivo()}.pdf',
+      );
+      await archivo.writeAsBytes(bytes);
+      rutaGuardada = archivo.path;
+    } catch (_) {
+      // Si el dispositivo no lo permite, igual se comparte el archivo.
+    }
+
+    // 2) Si es solo descargar, termina aquí. Si no, abrir el menú de compartir.
+    if (soloDescargar) return;
+
     await _compartirArchivo(
       bytes: bytes,
       nombre: 'Factura_${venta.productoNombre.replaceAll(' ', '_')}_'
