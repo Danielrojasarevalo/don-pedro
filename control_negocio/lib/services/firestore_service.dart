@@ -30,6 +30,9 @@ class FirestoreService {
   CollectionReference<Map<String, dynamic>> get _productosRef =>
       _db.collection('productos');
 
+  CollectionReference<Map<String, dynamic>> get _categoriasRef =>
+      _db.collection('categorias');
+
   CollectionReference<Map<String, dynamic>> get _comprasRef =>
       _db.collection('compras');
 
@@ -74,6 +77,28 @@ class FirestoreService {
     await _productosRef.doc(productoId).delete();
   }
 
+  // ---------- Categorías ----------
+
+  /// Lista de categorías guardadas en Firestore (o las iniciales si aún no hay nada).
+  Stream<List<String>> categoriasStream() {
+    return _categoriasRef.snapshots().map((snap) {
+      if (snap.docs.isEmpty) return List<String>.from(Categorias.iniciales);
+      return snap.docs
+          .map((d) => (d.data()['nombre'] ?? '') as String)
+          .where((n) => n.isNotEmpty)
+          .toList();
+    });
+  }
+
+  Future<void> agregarCategoria(String nombre) async {
+    final limpio = nombre.trim();
+    if (limpio.isEmpty) return;
+    await _categoriasRef.add({
+      'nombre': limpio,
+      'creada': FieldValue.serverTimestamp(),
+    });
+  }
+
   // ---------- Compras (independientes del inventario de venta) ----------
 
   Future<void> registrarCompra(Compra compra) async {
@@ -101,7 +126,7 @@ class FirestoreService {
       }
       final data = prodSnap.data() ?? {};
       final nombre = (data['nombre'] ?? venta.productoNombre) as String;
-      final unidad = (data['unidadMedida'] ?? 'unidades') as String;
+      final unidad = (data['unidadMedida'] ?? 'Unidad') as String;
       final actual = ((data['cantidadDisponible'] ?? 0) as num).toDouble();
       final stockMinimo = ((data['stockMinimo'] ?? 0) as num).toDouble();
 
@@ -140,7 +165,7 @@ class FirestoreService {
 
       final nuevoData = prodNuevoSnap.data() ?? {};
       final nombre = (nuevoData['nombre'] ?? nueva.productoNombre) as String;
-      final unidad = (nuevoData['unidadMedida'] ?? 'unidades') as String;
+      final unidad = (nuevoData['unidadMedida'] ?? 'Unidad') as String;
       final stockMinimo = ((nuevoData['stockMinimo'] ?? 0) as num).toDouble();
 
       late double nuevoStock;

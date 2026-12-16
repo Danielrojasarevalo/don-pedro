@@ -18,12 +18,16 @@ class _ProductosScreenState extends State<ProductosScreen> {
   final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0;
   String _busqueda = '';
+  List<String> _categorias = Categorias.iniciales;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(() {
       if (mounted) setState(() => _scrollOffset = _scrollController.offset);
+    });
+    FirestoreService.instance.categoriasStream().listen((cats) {
+      if (mounted) setState(() => _categorias = cats);
     });
   }
 
@@ -136,6 +140,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
                                   onPressed: () => mostrarFormularioProducto(
                                     context,
                                     producto: p,
+                                    categorias: _categorias,
                                   ),
                                 ),
                                 IconButton(
@@ -161,7 +166,10 @@ class _ProductosScreenState extends State<ProductosScreen> {
                 label: '➕ Nuevo producto',
                 baseColor: const Color(0xFF1B5E20),
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                onPressed: () => mostrarFormularioProducto(context),
+                onPressed: () => mostrarFormularioProducto(
+                  context,
+                  categorias: _categorias,
+                ),
               ),
             ),
           ),

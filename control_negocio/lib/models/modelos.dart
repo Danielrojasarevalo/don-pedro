@@ -11,12 +11,26 @@ class FormasPago {
 
 /// Unidades de medida sugeridas para los productos.
 class UnidadesMedida {
-  static const List<String> sugeridas = [
-    'unidades',
-    'cajas',
-    'kilos',
-    'paquetes',
-    'otra',
+  static const String unidad = 'Unidad';
+  static const String juego = 'Juego';
+  static const String par = 'Par';
+  static const String otra = 'Otro';
+
+  static const List<String> sugeridas = [unidad, juego, par, otra];
+}
+
+/// Categorías del negocio (mueblería / electrodomésticos).
+class Categorias {
+  static const List<String> iniciales = [
+    'Camas y alcobas',
+    'Colchones',
+    'Clósets y armarios',
+    'Comedores',
+    'Salas',
+    'Cocinas',
+    'Electrodomésticos',
+    'Ropa de cama',
+    'Artículos para el hogar',
   ];
 }
 
@@ -24,6 +38,8 @@ class UnidadesMedida {
 class Producto {
   final String id;
   final String nombre;
+  final String categoria;
+  final String marca;
   final double precioVenta;
   final String unidadMedida;
   final double cantidadDisponible;
@@ -32,6 +48,8 @@ class Producto {
   const Producto({
     required this.id,
     required this.nombre,
+    this.categoria = 'Artículos para el hogar',
+    this.marca = '',
     required this.precioVenta,
     required this.unidadMedida,
     required this.cantidadDisponible,
@@ -43,6 +61,8 @@ class Producto {
 
   Map<String, dynamic> toMap() => {
         'nombre': nombre,
+        'categoria': categoria,
+        'marca': marca,
         'precioVenta': precioVenta,
         'unidadMedida': unidadMedida,
         'cantidadDisponible': cantidadDisponible,
@@ -54,8 +74,10 @@ class Producto {
     return Producto(
       id: doc.id,
       nombre: (data['nombre'] ?? '') as String,
+      categoria: (data['categoria'] ?? 'Artículos para el hogar') as String,
+      marca: (data['marca'] ?? '') as String,
       precioVenta: ((data['precioVenta'] ?? 0) as num).toDouble(),
-      unidadMedida: (data['unidadMedida'] ?? 'unidades') as String,
+      unidadMedida: (data['unidadMedida'] ?? 'Unidad') as String,
       cantidadDisponible: ((data['cantidadDisponible'] ?? 0) as num).toDouble(),
       stockMinimo: ((data['stockMinimo'] ?? 0) as num).toDouble(),
     );
@@ -64,6 +86,8 @@ class Producto {
   Producto copyWith({
     String? id,
     String? nombre,
+    String? categoria,
+    String? marca,
     double? precioVenta,
     String? unidadMedida,
     double? cantidadDisponible,
@@ -72,6 +96,8 @@ class Producto {
     return Producto(
       id: id ?? this.id,
       nombre: nombre ?? this.nombre,
+      categoria: categoria ?? this.categoria,
+      marca: marca ?? this.marca,
       precioVenta: precioVenta ?? this.precioVenta,
       unidadMedida: unidadMedida ?? this.unidadMedida,
       cantidadDisponible: cantidadDisponible ?? this.cantidadDisponible,

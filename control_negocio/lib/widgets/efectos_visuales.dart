@@ -818,6 +818,18 @@ class _SecuenciaFramesPainter extends CustomPainter {
 String emojiParaProducto(String nombre, String unidad) {
   final n = nombre.toLowerCase();
   final u = unidad.toLowerCase();
+  final c = nombre;
+  // Categorías del negocio (mueblería / electrodomésticos).
+  if (c.contains('Camas y alcobas') || n.contains('cama') || n.contains('base') || n.contains('espaldar') || n.contains('mesa de noche')) return '🛏️';
+  if (c.contains('Colchones') || n.contains('colchón') || n.contains('colchon')) return '🛌';
+  if (c.contains('Clósets') || n.contains('clóset') || n.contains('closet') || n.contains('ropero') || n.contains('cómoda') || n.contains('comoda')) return '🚪';
+  if (c.contains('Comedores') || n.contains('comedor') || (n.contains('silla') && !n.contains('sillón'))) return '🍽️';
+  if (c.contains('Salas') || n.contains('sofá') || n.contains('sofa') || n.contains('sillón') || n.contains('sillon')) return '🛋️';
+  if (c.contains('Cocinas') || n.contains('cocina')) return '🍳';
+  if (c.contains('Electrodomésticos') || n.contains('nevera') || n.contains('lavadora') || n.contains('freidora') || n.contains('licuadora')) return '🧊';
+  if (n.contains('televisor') || n.contains('tv') || n.contains('sonido')) return '📺';
+  if (c.contains('Ropa de cama') || n.contains('cobija') || n.contains('sábana') || n.contains('sabana') || n.contains('almohada') || n.contains('edredón') || n.contains('edredon')) return '🧺';
+  if (n.contains('espejo') || n.contains('lámpara') || n.contains('lampara') || n.contains('cortina')) return '🪞';
   if (n.contains('café') || n.contains('cafe')) return '☕';
   if (n.contains('leche') || n.contains('queso') || n.contains('yogur')) return '🥛';
   if (n.contains('pan') || n.contains('arepa') || n.contains('galleta')) return '🥐';
@@ -827,8 +839,8 @@ String emojiParaProducto(String nombre, String unidad) {
   if (n.contains('agua') || n.contains('gaseosa') || n.contains('jugo') || u.contains('litro') || u.contains('botella')) return '🥤';
   if (n.contains('jabón') || n.contains('jabon') || n.contains('aseo') || n.contains('detergente')) return '🧴';
   if (n.contains('dulce') || n.contains('chocolate') || n.contains('azúcar') || n.contains('azucar')) return '🍫';
-  if (u.contains('caja')) return '📦';
-  if (u.contains('kilo') || u.contains('gramo')) return '⚖️';
+  if (u.contains('juego')) return '🧩';
+  if (u.contains('par')) return '👢';
   return '🛍️';
 }
 
