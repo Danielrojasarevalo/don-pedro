@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/modelos.dart';
+import '../services/export_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/formato.dart';
 import '../widgets/efectos_visuales.dart';
@@ -37,6 +38,21 @@ class _VentasScreenState extends State<VentasScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _generarFactura(Venta venta) async {
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('🧾 Generando factura PDF...')),
+      );
+      await ExportService.generarFacturaVenta(venta);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo generar la factura: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _confirmarEliminar(Venta venta) async {
@@ -158,7 +174,9 @@ class _VentasScreenState extends State<VentasScreen> {
                                   ),
                                   PopupMenuButton<String>(
                                     onSelected: (op) {
-                                      if (op == 'editar') {
+                                      if (op == 'factura') {
+                                        _generarFactura(v);
+                                      } else if (op == 'editar') {
                                         mostrarFormularioVenta(
                                           context,
                                           productos: widget.productos,
@@ -169,6 +187,10 @@ class _VentasScreenState extends State<VentasScreen> {
                                       }
                                     },
                                     itemBuilder: (_) => const [
+                                      PopupMenuItem(
+                                        value: 'factura',
+                                        child: Text('🧾 Descargar factura PDF'),
+                                      ),
                                       PopupMenuItem(
                                         value: 'editar',
                                         child: Text('✏️ Editar'),

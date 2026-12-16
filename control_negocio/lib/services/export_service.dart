@@ -535,6 +535,203 @@ class ExportService {
     );
   }
 
+  // ---------- Factura de venta ----------
+
+  /// Genera y comparte una factura PDF bonita para una venta concreta.
+  static Future<void> generarFacturaVenta(Venta venta) async {
+    final pdf = pw.Document();
+    final verde = PdfColor.fromInt(0xFF1B5E20);
+    final verdeClaro = PdfColor.fromInt(0xFFE8F5E9);
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(36),
+        build: (context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              // Encabezado
+              pw.Container(
+                padding: const pw.EdgeInsets.all(16),
+                decoration: pw.BoxDecoration(
+                  color: verde,
+                  borderRadius: pw.BorderRadius.circular(12),
+                ),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          'NEGOCIO DE PEDRO',
+                          style: pw.TextStyle(
+                            fontSize: 20,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          'Muebles · Electrodomésticos · Hogar',
+                          style: const pw.TextStyle(
+                            fontSize: 10,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: [
+                        pw.Text(
+                          'FACTURA DE VENTA',
+                          style: pw.TextStyle(
+                            fontSize: 14,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.amberAccent100,
+                          ),
+                        ),
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          'No. ${venta.id.isEmpty ? _selloArchivo() : venta.id.substring(0, venta.id.length.clamp(0, 8))}',
+                          style: const pw.TextStyle(
+                            fontSize: 10,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                        pw.Text(
+                          formatFecha(venta.fecha),
+                          style: const pw.TextStyle(
+                            fontSize: 10,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Datos del cliente
+              pw.Container(
+                padding: const pw.EdgeInsets.all(12),
+                decoration: pw.BoxDecoration(
+                  color: verdeClaro,
+                  borderRadius: pw.BorderRadius.circular(8),
+                  border: pw.Border.all(color: verde, width: 0.5),
+                ),
+                child: pw.Row(
+                  children: [
+                    pw.Text(
+                      '👤 Cliente:  ',
+                      style: pw.TextStyle(
+                        fontSize: 11,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.Text(
+                      venta.nombreCliente.isEmpty
+                          ? 'Consumidor final'
+                          : venta.nombreCliente,
+                      style: const pw.TextStyle(fontSize: 11),
+                    ),
+                    pw.Spacer(),
+                    pw.Text(
+                      '💳 Forma de pago:  ',
+                      style: pw.TextStyle(
+                        fontSize: 11,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.Text(
+                      venta.formaPago,
+                      style: const pw.TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Detalle
+              pw.TableHelper.fromTextArray(
+                headerStyle: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.white,
+                ),
+                headerDecoration: pw.BoxDecoration(color: verde),
+                cellStyle: const pw.TextStyle(fontSize: 10),
+                cellPadding: const pw.EdgeInsets.all(8),
+                headers: ['Producto', 'Cantidad', 'Valor unitario', 'Subtotal'],
+                data: [
+                  [
+                    venta.productoNombre,
+                    formatCantidad(venta.cantidad),
+                    formatCOP(venta.valorUnitario),
+                    formatCOP(venta.totalVenta),
+                  ],
+                ],
+              ),
+              pw.SizedBox(height: 24),
+
+              // Total
+              pw.Container(
+                alignment: pw.Alignment.centerRight,
+                padding:
+                    const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: pw.BoxDecoration(
+                  color: verdeClaro,
+                  borderRadius: pw.BorderRadius.circular(8),
+                  border: pw.Border.all(color: verde, width: 1),
+                ),
+                child: pw.Text(
+                  'TOTAL: ${formatCOP(venta.totalVenta)}',
+                  style: pw.TextStyle(
+                    fontSize: 16,
+                    fontWeight: pw.FontWeight.bold,
+                    color: verde,
+                  ),
+                ),
+              ),
+              pw.Spacer(),
+
+              // Pie
+              pw.Divider(color: PdfColors.grey400),
+              pw.SizedBox(height: 6),
+              pw.Text(
+                '¡Gracias por su compra! 💚',
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                  color: verde,
+                ),
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                _subtituloPdf(),
+                textAlign: pw.TextAlign.center,
+                style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    final bytes = await pdf.save();
+    await _compartirArchivo(
+      bytes: bytes,
+      nombre: 'Factura_${venta.productoNombre.replaceAll(' ', '_')}_'
+          '${_selloArchivo()}.pdf',
+      mimeType: 'application/pdf',
+      asunto: 'Factura de venta · ${venta.productoNombre}',
+    );
+  }
+
   static Future<void> _compartirArchivo({
     required Uint8List bytes,
     required String nombre,
