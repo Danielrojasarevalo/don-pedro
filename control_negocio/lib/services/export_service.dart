@@ -633,10 +633,11 @@ class ExportService {
                 child: pw.Row(
                   children: [
                     pw.Text(
-                      '👤 Cliente:  ',
+                      'CLIENTE:  ',
                       style: pw.TextStyle(
                         fontSize: 11,
                         fontWeight: pw.FontWeight.bold,
+                        color: verde,
                       ),
                     ),
                     pw.Text(
@@ -647,10 +648,11 @@ class ExportService {
                     ),
                     pw.Spacer(),
                     pw.Text(
-                      '💳 Forma de pago:  ',
+                      'FORMA DE PAGO:  ',
                       style: pw.TextStyle(
                         fontSize: 11,
                         fontWeight: pw.FontWeight.bold,
+                        color: verde,
                       ),
                     ),
                     pw.Text(
@@ -672,7 +674,7 @@ class ExportService {
                 headerDecoration: pw.BoxDecoration(color: verde),
                 cellStyle: const pw.TextStyle(fontSize: 10),
                 cellPadding: const pw.EdgeInsets.all(8),
-                headers: ['Producto', 'Cantidad', 'Valor unitario', 'Subtotal'],
+                headers: ['PRODUCTO', 'CANTIDAD', 'VALOR UNITARIO', 'SUBTOTAL'],
                 data: [
                   [
                     venta.productoNombre,
@@ -709,7 +711,7 @@ class ExportService {
               pw.Divider(color: PdfColors.grey400),
               pw.SizedBox(height: 6),
               pw.Text(
-                '¡Gracias por su compra! 💚',
+                '■ ■ ■  ¡Gracias por su compra!  ■ ■ ■',
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(
                   fontSize: 11,
