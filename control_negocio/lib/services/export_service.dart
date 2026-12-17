@@ -664,6 +664,36 @@ class ExportService {
               ),
               pw.SizedBox(height: 20),
 
+              // Estado del crédito (si aplica)
+              if (venta.esCredito)
+                pw.Container(
+                  margin: const pw.EdgeInsets.only(bottom: 16),
+                  padding: const pw.EdgeInsets.all(12),
+                  decoration: pw.BoxDecoration(
+                    color: PdfColor.fromInt(0xFFFFFFF3),
+                    borderRadius: pw.BorderRadius.circular(8),
+                    border: pw.Border.all(
+                      color: PdfColor.fromInt(0xFFF57F17),
+                      width: 1,
+                    ),
+                  ),
+                  child: pw.Row(
+                    children: [
+                      pw.Expanded(
+                        child: pw.Text(
+                          venta.numeroCuotas > 1
+                              ? 'CREDITO A ${venta.numeroCuotas} MESES · Abono: ${formatCOP(venta.abono)} · Cuota mensual: ${formatCOP(venta.valorCuota)}'
+                              : 'CREDITO · Abono recibido: ${formatCOP(venta.abono)}',
+                          style: pw.TextStyle(
+                            fontSize: 11,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
               // Detalle
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(

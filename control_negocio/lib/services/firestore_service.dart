@@ -149,6 +149,47 @@ class FirestoreService {
     });
   }
 
+  /// Registra un pago (abono) adicional a una venta a crédito.
+  /// El monto se suma al campo 'abono' de la venta y se deja constancia
+  /// en la subcolección 'pagos' con fecha y monto.
+  Future<void> registrarPagoCredito({
+    required Venta venta,
+    required double monto,
+  }) async {
+    if (monto <= 0) return;
+    final ventaDoc = _ventasRef.doc(venta.id);
+    final totalPagado = (venta.abono + monto).clamp(0, venta.totalVenta);
+
+    await _db.runTransaction((tx) async {
+      tx.update(ventaDoc, {'abono': totalPagado});
+      tx.set(
+        ventaDoc.collection('pagos').doc(),
+        {
+          'monto': monto,
+          'fecha': FieldValue.serverTimestamp(),
+        },
+      );
+    });
+  }
+
+  /// Historial de pagos de una venta a crédito.
+  Stream<List<Map<String, dynamic>>> pagosStream(String ventaId) {
+    return _ventasRef
+        .doc(ventaId)
+        .collection('pagos')
+        .orderBy('fecha', descending: true)
+        .snapshots()
+        .map(
+          (snap) => snap.docs
+              .map((d) => {
+                    'id': d.id,
+                    'monto': ((d.data()['monto'] ?? 0) as num).toDouble(),
+                    'fecha': d.data()['fecha'],
+                  })
+              .toList(),
+        );
+  }
+
   Future<ResultadoVenta> editarVenta(Venta anterior, Venta nueva) async {
     final ventaDoc = _ventasRef.doc(anterior.id);
     final prodAnteriorDoc = _productosRef.doc(anterior.productoId);

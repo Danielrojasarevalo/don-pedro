@@ -165,6 +165,8 @@ class Venta {
   final double totalVenta;
   final String nombreCliente;
   final String formaPago;
+  final double abono;
+  final int numeroCuotas;
 
   const Venta({
     required this.id,
@@ -176,7 +178,21 @@ class Venta {
     required this.totalVenta,
     required this.nombreCliente,
     required this.formaPago,
+    this.abono = 0,
+    this.numeroCuotas = 1,
   });
+
+  /// Cuánto falta por pagar. Solo aplica a ventas a crédito.
+  double get saldoPendiente =>
+      formaPago == FormasPago.credito
+          ? (totalVenta - abono).clamp(0, totalVenta)
+          : 0;
+
+  bool get esCredito => formaPago == FormasPago.credito;
+
+  /// Valor de cada cuota mensual del crédito (saldo repartido en las cuotas).
+  double get valorCuota =>
+      esCredito && numeroCuotas > 0 ? saldoPendiente / numeroCuotas : 0;
 
   Map<String, dynamic> toMap() => {
         'fecha': Timestamp.fromDate(fecha),
@@ -187,6 +203,8 @@ class Venta {
         'totalVenta': totalVenta,
         'nombreCliente': nombreCliente,
         'formaPago': formaPago,
+        'abono': abono,
+        'numeroCuotas': numeroCuotas,
       };
 
   factory Venta.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -202,6 +220,36 @@ class Venta {
       totalVenta: ((data['totalVenta'] ?? 0) as num).toDouble(),
       nombreCliente: (data['nombreCliente'] ?? '') as String,
       formaPago: (data['formaPago'] ?? FormasPago.efectivo) as String,
+      abono: ((data['abono'] ?? 0) as num).toDouble(),
+      numeroCuotas: ((data['numeroCuotas'] ?? 1) as num).toInt(),
+    );
+  }
+
+  Venta copyWith({
+    String? id,
+    DateTime? fecha,
+    String? productoId,
+    String? productoNombre,
+    double? cantidad,
+    double? valorUnitario,
+    double? totalVenta,
+    String? nombreCliente,
+    String? formaPago,
+    double? abono,
+    int? numeroCuotas,
+  }) {
+    return Venta(
+      id: id ?? this.id,
+      fecha: fecha ?? this.fecha,
+      productoId: productoId ?? this.productoId,
+      productoNombre: productoNombre ?? this.productoNombre,
+      cantidad: cantidad ?? this.cantidad,
+      valorUnitario: valorUnitario ?? this.valorUnitario,
+      totalVenta: totalVenta ?? this.totalVenta,
+      nombreCliente: nombreCliente ?? this.nombreCliente,
+      formaPago: formaPago ?? this.formaPago,
+      abono: abono ?? this.abono,
+      numeroCuotas: numeroCuotas ?? this.numeroCuotas,
     );
   }
 }

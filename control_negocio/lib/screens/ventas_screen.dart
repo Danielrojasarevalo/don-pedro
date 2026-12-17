@@ -5,6 +5,7 @@ import '../services/export_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/formato.dart';
 import '../widgets/efectos_visuales.dart';
+import '../widgets/pagos_credito_sheet.dart';
 import '../widgets/venta_form_sheet.dart';
 
 class VentasScreen extends StatefulWidget {
@@ -165,9 +166,12 @@ class _VentasScreenState extends State<VentasScreen> {
                               ),
                               subtitle: Text(
                                 '📅 ${formatFecha(v.fecha)} · 💲 ${formatCOP(v.valorUnitario)} · 💳 ${v.formaPago}'
-                                '${v.nombreCliente.isNotEmpty ? '\n👤 Cliente: ${v.nombreCliente}' : ''}',
+                                '${v.nombreCliente.isNotEmpty ? '\n👤 Cliente: ${v.nombreCliente}' : ''}'
+                                '${v.esCredito && v.saldoPendiente > 0 ? '\n⚠️ CRÉDITO · Falta pagar: ${formatCOP(v.saldoPendiente)} (abonó ${formatCOP(v.abono)})'
+                                '${v.numeroCuotas > 1 ? ' · ${v.numeroCuotas} cuotas de ~${formatCOP(v.valorCuota)}' : ''}' : ''}'
+                                '${v.esCredito && v.saldoPendiente <= 0 ? '\n✅ CRÉDITO pagado completamente' : ''}',
                               ),
-                              isThreeLine: v.nombreCliente.isNotEmpty,
+                              isThreeLine: true,
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -180,7 +184,9 @@ class _VentasScreenState extends State<VentasScreen> {
                                   ),
                                   PopupMenuButton<String>(
                                     onSelected: (op) {
-                                      if (op == 'factura') {
+                                      if (op == 'pagos') {
+                                        mostrarHojaPagosCredito(context, venta: v);
+                                      } else if (op == 'factura') {
                                         _generarFactura(v, compartir: false);
                                       } else if (op == 'compartir') {
                                         _generarFactura(v, compartir: true);
@@ -194,7 +200,19 @@ class _VentasScreenState extends State<VentasScreen> {
                                         _confirmarEliminar(v);
                                       }
                                     },
-                                    itemBuilder: (_) => const [
+                                    itemBuilder: (_) =>  [
+                                      PopupMenuItem(
+                                        value: 'pagos',
+                                        enabled: v.esCredito,
+                                        child: Text(
+                                          '💵 Registrar pago del crédito',
+                                          style: TextStyle(
+                                            color: v.esCredito
+                                                ? null
+                                                : Colors.grey,
+                                          ),
+                                        ),
+                                      ),
                                       PopupMenuItem(
                                         value: 'factura',
                                         child: Text('📥 Descargar factura PDF'),

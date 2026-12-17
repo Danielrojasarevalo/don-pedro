@@ -47,6 +47,8 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
   late final TextEditingController _stockMinimoCtrl;
 
   late String _formaPago;
+  late final TextEditingController _abonoCtrl;
+  late final TextEditingController _cuotasCtrl;
   bool _guardando = false;
   bool _actualizandoStockMin = false;
 
@@ -58,6 +60,14 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
     final v = widget.venta;
     _fecha = v?.fecha ?? DateTime.now();
     _formaPago = v?.formaPago ?? FormasPago.efectivo;
+    _abonoCtrl = TextEditingController(
+      text: v != null && v.abono > 0 ? v.abono.round().toString() : '',
+    );
+    _cuotasCtrl = TextEditingController(
+      text: v != null && v.esCredito && v.numeroCuotas > 1
+          ? v.numeroCuotas.toString()
+          : '1',
+    );
     _cantidadCtrl = TextEditingController(
       text: v != null ? formatCantidad(v.cantidad) : '1',
     );
@@ -87,6 +97,8 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
     _valorUnitarioCtrl.dispose();
     _totalVentaCtrl.dispose();
     _clienteCtrl.dispose();
+    _abonoCtrl.dispose();
+    _cuotasCtrl.dispose();
     _stockMinimoCtrl.dispose();
     super.dispose();
   }
@@ -209,6 +221,12 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
         totalVenta: totalVenta,
         nombreCliente: _clienteCtrl.text.trim(),
         formaPago: _formaPago,
+        abono: _formaPago == FormasPago.credito
+            ? (parsePesos(_abonoCtrl.text) ?? 0)
+            : 0,
+        numeroCuotas: _formaPago == FormasPago.credito
+            ? (int.tryParse(_cuotasCtrl.text) ?? 1).clamp(1, 60)
+            : 1,
       );
 
       final ResultadoVenta resultado = _esEdicion
@@ -473,6 +491,86 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
                   if (v != null) setState(() => _formaPago = v);
                 },
               ),
+              if (_formaPago == FormasPago.credito) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _abonoCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: false),
+                  decoration: const InputDecoration(
+                    labelText: '💰 Abono inicial del crédito (COP)',
+                    hintText: 'Cuánto paga el cliente hoy',
+                    prefixText: '\$ ',
+                    border: OutlineInputBorder(),
+                    helperText:
+                        'El resto queda como saldo pendiente en el historial',
+                  ),
+                  validator: (v) {
+                    final n = parsePesos(v ?? '');
+                    if (n == null || n < 0) return 'Abono inválido';
+                    final total = parsePesos(_totalVentaCtrl.text) ?? 0;
+                    if (n > total) return 'El abono no puede ser mayor al total';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _cuotasCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: false),
+                  decoration: const InputDecoration(
+                    labelText: '📅 ¿A cuántos meses / cuotas?',
+                    hintText: 'Ej: 2, 3, 6 meses',
+                    border: OutlineInputBorder(),
+                    helperText: 'Se calcula cuánto paga por cada cuota',
+                  ),
+                  validator: (v) {
+                    final n = int.tryParse(v ?? '');
+                    if (n == null || n < 1) return 'Mínimo 1 cuota';
+                    if (n > 60) return 'Máximo 60 cuotas';
+                    return null;
+                  },
+                  onChanged: (_) => setState(() {}),
+                ),
+                // Valor de cada cuota calculado en vivo
+                Builder(
+                  builder: (context) {
+                    final total = parsePesos(_totalVentaCtrl.text) ?? 0;
+                    final abono = parsePesos(_abonoCtrl.text) ?? 0;
+                    final cuotas = int.tryParse(_cuotasCtrl.text) ?? 1;
+                    final saldo = (total - abono).clamp(0, total);
+                    if (saldo <= 0) {
+                      return Container(
+                        margin: const EdgeInsets.only(top: 10),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.green.shade300),
+                        ),
+                        child: const Text(
+                          '✅ El abono cubre todo el crédito.',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      );
+                    }
+                    final cuota = cuotas > 0 ? saldo / cuotas : saldo;
+                    return Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.amber.shade300),
+                      ),
+                      child: Text(
+                        '💵 Cada cuota queda en: ${formatCOP(cuota)}\n'
+                        'Saldo a pagar: ${formatCOP(saldo)} en $cuotas cuota${cuotas > 1 ? 's' : ''} mensual${cuotas > 1 ? 'es' : ''}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    );
+                  },
+                ),
+              ],
               const SizedBox(height: 16),
               MorphToLoaderButton(
                 loading: _guardando,

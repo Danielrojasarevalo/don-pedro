@@ -484,7 +484,8 @@ class _VistaHistorialState extends State<_VistaHistorial> {
                           ),
                           subtitle: Text(
                             '📅 ${formatFecha(v.fecha)} · 💳 ${v.formaPago}'
-                            '${v.nombreCliente.isNotEmpty ? ' · 👤 ${v.nombreCliente}' : ''}',
+                            '${v.nombreCliente.isNotEmpty ? ' · 👤 ${v.nombreCliente}' : ''}'
+                            '${v.esCredito && v.saldoPendiente > 0 ? '\n⚠️ Falta pagar: ${formatCOP(v.saldoPendiente)}' : ''}',
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
