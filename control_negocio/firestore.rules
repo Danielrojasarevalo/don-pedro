@@ -11,6 +11,16 @@ service cloud.firestore {
     }
     match /ventas/{docId} {
       allow read, write: if true;
+
+      // Historial de pagos de cada crédito (subcolección de cada venta).
+      match /pagos/{pagoId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Categorías nuevas que el negocio va agregando.
+    match /categorias/{docId} {
+      allow read, write: if true;
     }
   }
 }
