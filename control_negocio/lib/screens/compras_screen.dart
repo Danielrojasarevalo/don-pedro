@@ -22,12 +22,16 @@ class _ComprasScreenState extends State<ComprasScreen> {
   final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0;
   String _busqueda = '';
+  List<String> _categorias = Categorias.iniciales;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(() {
       if (mounted) setState(() => _scrollOffset = _scrollController.offset);
+    });
+    FirestoreService.instance.categoriasStream().listen((cats) {
+      if (mounted) setState(() => _categorias = cats);
     });
   }
 
@@ -159,6 +163,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
                                         mostrarFormularioCompra(
                                           context,
                                           compra: c,
+                                          categorias: _categorias,
                                         );
                                       } else if (op == 'eliminar') {
                                         _confirmarEliminar(c);
@@ -244,7 +249,10 @@ class _ComprasScreenState extends State<ComprasScreen> {
                 label: '➕ Nueva compra',
                 baseColor: Colors.red.shade700,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                onPressed: () => mostrarFormularioCompra(context),
+                onPressed: () => mostrarFormularioCompra(
+                  context,
+                  categorias: _categorias,
+                ),
               ),
             ),
           ),

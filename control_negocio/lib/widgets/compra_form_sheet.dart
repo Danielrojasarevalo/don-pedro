@@ -8,19 +8,27 @@ import 'efectos_visuales.dart';
 Future<void> mostrarFormularioCompra(
   BuildContext context, {
   Compra? compra,
+  List<String> categorias = const [],
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (ctx) => _CompraFormSheet(compra: compra),
+    builder: (ctx) => _CompraFormSheet(
+      compra: compra,
+      categorias: categorias,
+    ),
   );
 }
 
 class _CompraFormSheet extends StatefulWidget {
   final Compra? compra;
+  final List<String> categorias;
 
-  const _CompraFormSheet({this.compra});
+  const _CompraFormSheet({
+    this.compra,
+    this.categorias = const [],
+  });
 
   @override
   State<_CompraFormSheet> createState() => _CompraFormSheetState();
@@ -34,7 +42,10 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
   late final TextEditingController _cantidadCtrl;
   late final TextEditingController _totalPagadoCtrl;
   late final TextEditingController _proveedorCtrl;
+  late final TextEditingController _marcaCtrl;
+  late final TextEditingController _precioVentaCtrl;
   late String _formaPago;
+  String _categoriaSeleccionada = Categorias.iniciales.first;
   bool _guardando = false;
 
   bool get _esEdicion => widget.compra != null;
@@ -54,6 +65,12 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
       text: c != null ? c.totalPagado.round().toString() : '',
     );
     _proveedorCtrl = TextEditingController(text: c?.proveedor ?? '');
+    _marcaCtrl = TextEditingController(text: c?.marca ?? '');
+    _precioVentaCtrl = TextEditingController(
+      text: c != null && c.precioVenta > 0 ? c.precioVenta.round().toString() : '',
+    );
+    _categoriaSeleccionada =
+        (c?.categoria.isNotEmpty ?? false) ? c!.categoria : Categorias.iniciales.first;
   }
 
   @override
@@ -63,6 +80,8 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
     _cantidadCtrl.dispose();
     _totalPagadoCtrl.dispose();
     _proveedorCtrl.dispose();
+    _marcaCtrl.dispose();
+    _precioVentaCtrl.dispose();
     super.dispose();
   }
 
@@ -96,6 +115,9 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
         totalPagado: totalPagado,
         proveedor: _proveedorCtrl.text.trim(),
         formaPago: _formaPago,
+        categoria: _categoriaSeleccionada,
+        marca: _marcaCtrl.text.trim(),
+        precioVenta: parsePesos(_precioVentaCtrl.text) ?? 0,
       );
 
       if (_esEdicion) {
@@ -127,6 +149,8 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final categorias =
+        widget.categorias.isEmpty ? Categorias.iniciales : widget.categorias;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -167,6 +191,56 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Escribe qué compraste' : null,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: _categoriaSeleccionada,
+                decoration: const InputDecoration(
+                  labelText: '🏷️ Categoría',
+                  border: OutlineInputBorder(),
+                ),
+                items: categorias
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => _categoriaSeleccionada = v);
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _marcaCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: '🏭 Marca (opcional)',
+                        hintText: 'Ej: Haceb, Samsung, Mabe...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _precioVentaCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: false,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: '💵 Precio de venta (COP)',
+                        hintText: 'Para venderlo de una',
+                        prefixText: '\$ ',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (v) {
+                        final n = parsePesos(v ?? '');
+                        if (n != null && n < 0) return 'Precio inválido';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               TextFormField(

@@ -114,6 +114,9 @@ class Compra {
   final String descripcion;
   final double cantidad;
   final double totalPagado;
+  final String categoria;
+  final String marca;
+  final double precioVenta;
   final String proveedor;
   final String formaPago;
 
@@ -121,7 +124,10 @@ class Compra {
     required this.id,
     required this.fecha,
     required this.productoNombre,
-    required this.descripcion,
+    this.descripcion = '',
+    this.categoria = 'Artículos para el hogar',
+    this.marca = '',
+    this.precioVenta = 0,
     required this.cantidad,
     required this.totalPagado,
     required this.proveedor,
@@ -136,6 +142,9 @@ class Compra {
         'totalPagado': totalPagado,
         'proveedor': proveedor,
         'formaPago': formaPago,
+        'categoria': categoria,
+        'marca': marca,
+        'precioVenta': precioVenta,
       };
 
   factory Compra.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -150,6 +159,9 @@ class Compra {
       totalPagado: ((data['totalPagado'] ?? 0) as num).toDouble(),
       proveedor: (data['proveedor'] ?? '') as String,
       formaPago: (data['formaPago'] ?? FormasPago.efectivo) as String,
+      categoria: (data['categoria'] ?? 'Artículos para el hogar') as String,
+      marca: (data['marca'] ?? '') as String,
+      precioVenta: ((data['precioVenta'] ?? 0) as num).toDouble(),
     );
   }
 }

@@ -375,11 +375,10 @@ class _LiquidFillButtonState extends State<LiquidFillButton>
 
   Future<void> _handleTap() async {
     if (widget.onPressed == null) return;
-    await _controller.forward(from: 0);
+    // Acción inmediata: la animación es solo decorativa y no debe
+    // bloquear ni retrasar la apertura de formularios.
     widget.onPressed?.call();
-    if (mounted && !_hovered) {
-      await _controller.reverse();
-    }
+    _controller.forward(from: 0);
   }
 
   @override

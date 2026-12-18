@@ -79,11 +79,11 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
 
   static const List<String> _titulos = [
     '🏪 NEGOCIO DE PEDRO',
+    '💼 Inversión',
     '📦 Productos en Venta',
     '🛒 Compras',
     '💵 Ventas',
     '📊 Ciclos e Historial',
-    '💼 Inversión',
   ];
 
   @override
@@ -128,18 +128,18 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                     productos: productos,
                     compras: compras,
                     ventas: ventas,
-                    onIrAProductos: () => setState(() => _indiceActual = 1),
-                    onIrACiclos: () => setState(() => _indiceActual = 4),
+                    onIrAProductos: () => setState(() => _indiceActual = 2),
+                    onIrACiclos: () => setState(() => _indiceActual = 5),
+                  ),
+                  InversionScreen(
+                    productos: productos,
+                    compras: compras,
+                    ventas: ventas,
                   ),
                   ProductosScreen(productos: productos),
                   ComprasScreen(compras: compras),
                   VentasScreen(productos: productos, ventas: ventas),
                   ResumenHistorialScreen(
-                    productos: productos,
-                    compras: compras,
-                    ventas: ventas,
-                  ),
-                  InversionScreen(
                     productos: productos,
                     compras: compras,
                     ventas: ventas,
@@ -169,6 +169,11 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                         label: 'Inicio',
                       ),
                       NavigationDestination(
+                        icon: Text('💼', style: TextStyle(fontSize: 20)),
+                        selectedIcon: Text('💰', style: TextStyle(fontSize: 22)),
+                        label: 'Inversión',
+                      ),
+                      NavigationDestination(
                         icon: Text('📦', style: TextStyle(fontSize: 20)),
                         selectedIcon: Text('📦', style: TextStyle(fontSize: 22)),
                         label: 'Productos',
@@ -187,11 +192,6 @@ class _PrincipalScaffoldState extends State<_PrincipalScaffold> {
                         icon: Text('📊', style: TextStyle(fontSize: 20)),
                         selectedIcon: Text('📈', style: TextStyle(fontSize: 22)),
                         label: 'Resumen',
-                      ),
-                      NavigationDestination(
-                        icon: Text('💼', style: TextStyle(fontSize: 20)),
-                        selectedIcon: Text('💰', style: TextStyle(fontSize: 22)),
-                        label: 'Inversión',
                       ),
                     ],
                   ),
