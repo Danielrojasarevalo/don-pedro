@@ -103,10 +103,79 @@ class FirestoreService {
 
   Future<void> registrarCompra(Compra compra) async {
     await _comprasRef.add(compra.toMap());
+
+    // Si la compra trae categoría y precio de venta, el producto comprado
+    // (ya construido para revender) se registra/suma en el inventario de
+    // productos automáticamente.
+    await _agregarOActualizarProductoDesdeCompra(compra);
+  }
+
+  /// Si la compra tiene categoria y precio de venta, crea el producto si no
+  /// existe (o suma la cantidad comprada si ya existe con el mismo nombre).
+  Future<void> _agregarOActualizarProductoDesdeCompra(Compra compra) async {
+    if (compra.categoria.isEmpty || compra.precioVenta <= 0) return;
+
+    final existentes = await _productosRef
+        .where('nombre', isEqualTo: compra.productoNombre)
+        .limit(1)
+        .get();
+
+    if (existentes.docs.isNotEmpty) {
+      final doc = existentes.docs.first;
+      final data = doc.data();
+      final actual = ((data['cantidadDisponible'] ?? 0) as num).toDouble();
+      await doc.reference.update({
+        'cantidadDisponible': actual + compra.cantidad,
+        'categoria': compra.categoria,
+        if (compra.marca.isNotEmpty) 'marca': compra.marca,
+        if (compra.precioVenta > 0) 'precioVenta': compra.precioVenta,
+      });
+    } else {
+      await _productosRef.add({
+        'nombre': compra.productoNombre,
+        'categoria': compra.categoria,
+        'marca': compra.marca,
+        'precioVenta': compra.precioVenta,
+        'unidadMedida': UnidadesMedida.unidad,
+        'cantidadDisponible': compra.cantidad,
+        'stockMinimo': 1,
+      });
+    }
   }
 
   Future<void> editarCompra(Compra anterior, Compra nueva) async {
     await _comprasRef.doc(anterior.id).update(nueva.toMap());
+
+    // Al editar, sincronizar también el inventario del producto.
+    final diferencia = nueva.cantidad - anterior.cantidad;
+    if (nueva.categoria.isEmpty || nueva.precioVenta <= 0) return;
+
+    final existentes = await _productosRef
+        .where('nombre', isEqualTo: nueva.productoNombre)
+        .limit(1)
+        .get();
+    if (existentes.docs.isNotEmpty) {
+      final doc = existentes.docs.first;
+      final data = doc.data();
+      final actual = ((data['cantidadDisponible'] ?? 0) as num).toDouble();
+      final nuevoStock = (actual + diferencia).clamp(0, double.infinity);
+      await doc.reference.update({
+        'cantidadDisponible': nuevoStock,
+        'categoria': nueva.categoria,
+        if (nueva.marca.isNotEmpty) 'marca': nueva.marca,
+        if (nueva.precioVenta > 0) 'precioVenta': nueva.precioVenta,
+      });
+    } else if (diferencia > 0) {
+      await _productosRef.add({
+        'nombre': nueva.productoNombre,
+        'categoria': nueva.categoria,
+        'marca': nueva.marca,
+        'precioVenta': nueva.precioVenta,
+        'unidadMedida': UnidadesMedida.unidad,
+        'cantidadDisponible': diferencia,
+        'stockMinimo': 1,
+      });
+    }
   }
 
   Future<void> eliminarCompra(Compra compra) async {

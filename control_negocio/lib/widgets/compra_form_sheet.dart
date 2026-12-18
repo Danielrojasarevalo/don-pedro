@@ -45,7 +45,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
   late final TextEditingController _marcaCtrl;
   late final TextEditingController _precioVentaCtrl;
   late String _formaPago;
-  String _categoriaSeleccionada = Categorias.iniciales.first;
+  String? _categoriaSeleccionada;
   bool _guardando = false;
 
   bool get _esEdicion => widget.compra != null;
@@ -70,7 +70,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
       text: c != null && c.precioVenta > 0 ? c.precioVenta.round().toString() : '',
     );
     _categoriaSeleccionada =
-        (c?.categoria.isNotEmpty ?? false) ? c!.categoria : Categorias.iniciales.first;
+        (c?.categoria.isNotEmpty ?? false) ? c!.categoria : null;
   }
 
   @override
@@ -115,7 +115,7 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
         totalPagado: totalPagado,
         proveedor: _proveedorCtrl.text.trim(),
         formaPago: _formaPago,
-        categoria: _categoriaSeleccionada,
+        categoria: _categoriaSeleccionada ?? '',
         marca: _marcaCtrl.text.trim(),
         precioVenta: parsePesos(_precioVentaCtrl.text) ?? 0,
       );
@@ -195,15 +195,24 @@ class _CompraFormSheetState extends State<_CompraFormSheet> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _categoriaSeleccionada,
-                decoration: const InputDecoration(
-                  labelText: '🏷️ Categoría',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: '🏷️ Categoría (opcional)',
+                  border: const OutlineInputBorder(),
+                  suffixIcon: _categoriaSeleccionada != null
+                      ? IconButton(
+                          tooltip: 'Quitar categoría',
+                          icon: const Icon(Icons.close),
+                          onPressed: () =>
+                              setState(() => _categoriaSeleccionada = null),
+                        )
+                      : null,
                 ),
+                hint: const Text('Sin categoría'),
                 items: categorias
                     .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                     .toList(),
                 onChanged: (v) {
-                  if (v != null) setState(() => _categoriaSeleccionada = v);
+                  setState(() => _categoriaSeleccionada = v);
                 },
               ),
               const SizedBox(height: 12),

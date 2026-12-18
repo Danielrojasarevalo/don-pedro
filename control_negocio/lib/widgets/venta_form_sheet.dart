@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/modelos.dart';
 import '../services/firestore_service.dart';
 import '../utils/formato.dart';
-import 'efectos_visuales.dart';
 import 'selector_producto.dart';
 
 Future<void> mostrarFormularioVenta(
@@ -15,9 +14,12 @@ Future<void> mostrarFormularioVenta(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (ctx) => _VentaFormSheet(
-      productos: productos,
-      venta: venta,
+    builder: (ctx) => FractionallySizedBox(
+      heightFactor: 0.92,
+      child: _VentaFormSheet(
+        productos: productos,
+        venta: venta,
+      ),
     ),
   );
 }
@@ -85,6 +87,13 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
     );
     _clienteCtrl = TextEditingController(text: v?.nombreCliente ?? '');
     _stockMinimoCtrl = TextEditingController();
+    _cedulaCtrl = TextEditingController(text: v?.clienteCedula ?? '');
+    _direccionCtrl = TextEditingController(text: v?.clienteDireccion ?? '');
+    _codeNombreCtrl = TextEditingController(text: v?.codeudorNombre ?? '');
+    _codeTelefonoCtrl = TextEditingController(text: v?.codeudorTelefono ?? '');
+    _codeCedulaCtrl = TextEditingController(text: v?.codeudorCedula ?? '');
+    _codeDireccionCtrl =
+        TextEditingController(text: v?.codeudorDireccion ?? '');
 
     if (v != null) {
       for (final p in widget.productos) {
@@ -106,6 +115,12 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
     _abonoCtrl.dispose();
     _cuotasCtrl.dispose();
     _stockMinimoCtrl.dispose();
+    _cedulaCtrl.dispose();
+    _direccionCtrl.dispose();
+    _codeNombreCtrl.dispose();
+    _codeTelefonoCtrl.dispose();
+    _codeCedulaCtrl.dispose();
+    _codeDireccionCtrl.dispose();
     super.dispose();
   }
 
@@ -327,7 +342,7 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SplitTextTitle(
+              Text(
                 _esEdicion ? '✏️ Editar venta' : '💵 Registrar venta',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -665,14 +680,24 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
                 ),
               ],
               const SizedBox(height: 16),
-              MorphToLoaderButton(
-                loading: _guardando,
-                onPressed: _guardar,
-                label: _esEdicion
-                    ? '💾 Guardar cambios'
-                    : '✅ Registrar venta',
-                color: Colors.green.shade700,
-                glow: true,
+              FilledButton.icon(
+                onPressed: _guardando ? null : _guardar,
+                icon: _guardando
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check),
+                label: Text(
+                  _guardando
+                      ? 'Guardando...'
+                      : (_esEdicion ? '💾 Guardar cambios' : '✅ Registrar venta'),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  minimumSize: const Size.fromHeight(48),
+                ),
               ),
             ],
           ),
