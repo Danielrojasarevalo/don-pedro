@@ -664,6 +664,42 @@ class ExportService {
               ),
               pw.SizedBox(height: 20),
 
+              // Segunda persona del crédito (si existe)
+              if (venta.codeudorNombre.isNotEmpty)
+                pw.Container(
+                  margin: const pw.EdgeInsets.only(bottom: 12),
+                  padding: const pw.EdgeInsets.all(12),
+                  decoration: pw.BoxDecoration(
+                    color: PdfColor.fromInt(0xFFFFFFF8),
+                    borderRadius: pw.BorderRadius.circular(8),
+                    border: pw.Border.all(
+                      color: PdfColor.fromInt(0xFFBFA100),
+                      width: 0.5,
+                    ),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        'SEGUNDA PERSONA DEL CREDITO',
+                        style: pw.TextStyle(
+                          fontSize: 10,
+                          fontWeight: pw.FontWeight.bold,
+                          color: verde,
+                        ),
+                      ),
+                      pw.SizedBox(height: 4),
+                      pw.Text(
+                        '${venta.codeudorNombre}'
+                        '${venta.codeudorTelefono.isNotEmpty ? ' · Tel: ${venta.codeudorTelefono}' : ''}'
+                        '${venta.codeudorCedula.isNotEmpty ? ' · C.C: ${venta.codeudorCedula}' : ''}'
+                        '${venta.codeudorDireccion.isNotEmpty ? ' · Dir: ${venta.codeudorDireccion}' : ''}',
+                        style: const pw.TextStyle(fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+
               // Estado del crédito (si aplica)
               if (venta.esCredito)
                 pw.Container(

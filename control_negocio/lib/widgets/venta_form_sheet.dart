@@ -49,6 +49,12 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
   late String _formaPago;
   late final TextEditingController _abonoCtrl;
   late final TextEditingController _cuotasCtrl;
+  late final TextEditingController _cedulaCtrl;
+  late final TextEditingController _direccionCtrl;
+  late final TextEditingController _codeNombreCtrl;
+  late final TextEditingController _codeTelefonoCtrl;
+  late final TextEditingController _codeCedulaCtrl;
+  late final TextEditingController _codeDireccionCtrl;
   bool _guardando = false;
   bool _actualizandoStockMin = false;
 
@@ -227,6 +233,20 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
         numeroCuotas: _formaPago == FormasPago.credito
             ? (int.tryParse(_cuotasCtrl.text) ?? 1).clamp(1, 60)
             : 1,
+        clienteCedula: _cedulaCtrl.text.trim(),
+        clienteDireccion: _direccionCtrl.text.trim(),
+        codeudorNombre: _formaPago == FormasPago.credito
+            ? _codeNombreCtrl.text.trim()
+            : '',
+        codeudorTelefono: _formaPago == FormasPago.credito
+            ? _codeTelefonoCtrl.text.trim()
+            : '',
+        codeudorCedula: _formaPago == FormasPago.credito
+            ? _codeCedulaCtrl.text.trim()
+            : '',
+        codeudorDireccion: _formaPago == FormasPago.credito
+            ? _codeDireccionCtrl.text.trim()
+            : '',
       );
 
       final ResultadoVenta resultado = _esEdicion
@@ -478,6 +498,32 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
                 ),
               ),
               const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _cedulaCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: '🪪 Cédula (opcional)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _direccionCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: '🏠 Dirección (opcional)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _formaPago,
                 decoration: const InputDecoration(
@@ -531,6 +577,53 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
                   },
                   onChanged: (_) => setState(() {}),
                 ),
+                const SizedBox(height: 14),
+                _SeccionTituloCredito('👤 Segunda persona del crédito (opcional)'),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _codeNombreCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre completo',
+                    hintText: 'Ej: codeudor, fiador, familiar',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _codeTelefonoCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: '📱 Teléfono',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _codeCedulaCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: '🪪 Cédula',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _codeDireccionCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: '🏠 Dirección',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 // Valor de cada cuota calculado en vivo
                 Builder(
                   builder: (context) {
@@ -583,6 +676,33 @@ class _VentaFormSheetState extends State<_VentaFormSheet> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Título de sección para la parte del crédito (segunda persona).
+class _SeccionTituloCredito extends StatelessWidget {
+  final String texto;
+
+  const _SeccionTituloCredito(this.texto);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade100,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.amber.shade300),
+      ),
+      child: Text(
+        texto,
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 13,
+          color: Colors.amber.shade900,
         ),
       ),
     );

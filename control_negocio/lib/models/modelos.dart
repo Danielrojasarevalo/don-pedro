@@ -167,6 +167,14 @@ class Venta {
   final String formaPago;
   final double abono;
   final int numeroCuotas;
+  final String clienteCedula;
+  final String clienteDireccion;
+
+  /// Segunda persona responsable del crédito (codeudor / fiador).
+  final String codeudorNombre;
+  final String codeudorTelefono;
+  final String codeudorCedula;
+  final String codeudorDireccion;
 
   const Venta({
     required this.id,
@@ -180,6 +188,12 @@ class Venta {
     required this.formaPago,
     this.abono = 0,
     this.numeroCuotas = 1,
+    this.clienteCedula = '',
+    this.clienteDireccion = '',
+    this.codeudorNombre = '',
+    this.codeudorTelefono = '',
+    this.codeudorCedula = '',
+    this.codeudorDireccion = '',
   });
 
   /// Cuánto falta por pagar. Solo aplica a ventas a crédito.
@@ -205,6 +219,12 @@ class Venta {
         'formaPago': formaPago,
         'abono': abono,
         'numeroCuotas': numeroCuotas,
+        'clienteCedula': clienteCedula,
+        'clienteDireccion': clienteDireccion,
+        'codeudorNombre': codeudorNombre,
+        'codeudorTelefono': codeudorTelefono,
+        'codeudorCedula': codeudorCedula,
+        'codeudorDireccion': codeudorDireccion,
       };
 
   factory Venta.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -222,6 +242,12 @@ class Venta {
       formaPago: (data['formaPago'] ?? FormasPago.efectivo) as String,
       abono: ((data['abono'] ?? 0) as num).toDouble(),
       numeroCuotas: ((data['numeroCuotas'] ?? 1) as num).toInt(),
+      clienteCedula: (data['clienteCedula'] ?? '') as String,
+      clienteDireccion: (data['clienteDireccion'] ?? '') as String,
+      codeudorNombre: (data['codeudorNombre'] ?? '') as String,
+      codeudorTelefono: (data['codeudorTelefono'] ?? '') as String,
+      codeudorCedula: (data['codeudorCedula'] ?? '') as String,
+      codeudorDireccion: (data['codeudorDireccion'] ?? '') as String,
     );
   }
 
@@ -237,6 +263,12 @@ class Venta {
     String? formaPago,
     double? abono,
     int? numeroCuotas,
+    String? clienteCedula,
+    String? clienteDireccion,
+    String? codeudorNombre,
+    String? codeudorTelefono,
+    String? codeudorCedula,
+    String? codeudorDireccion,
   }) {
     return Venta(
       id: id ?? this.id,
@@ -250,6 +282,12 @@ class Venta {
       formaPago: formaPago ?? this.formaPago,
       abono: abono ?? this.abono,
       numeroCuotas: numeroCuotas ?? this.numeroCuotas,
+      clienteCedula: clienteCedula ?? this.clienteCedula,
+      clienteDireccion: clienteDireccion ?? this.clienteDireccion,
+      codeudorNombre: codeudorNombre ?? this.codeudorNombre,
+      codeudorTelefono: codeudorTelefono ?? this.codeudorTelefono,
+      codeudorCedula: codeudorCedula ?? this.codeudorCedula,
+      codeudorDireccion: codeudorDireccion ?? this.codeudorDireccion,
     );
   }
 }
